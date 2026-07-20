@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>امتحان المرحلة ٤ — المطورون الإماراتيون وبيئة المشاريع</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#C9A84C;--gold-light:#E8C97A;--gold-pale:#F5EDD4;--navy:#0D1B2A;--navy-mid:#1A2E45;--white:#FAFAF8;--text:#1A1A2E;--muted:#6B7280;--border:#E5E7EB;--pass:#10B981;--fail:#EF4444;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Cairo',sans-serif;background:var(--white);color:var(--text);line-height:1.8;}
+.exam-header{background:var(--navy);color:white;padding:36px 48px 30px;position:relative;overflow:hidden;}
+.exam-header::before{content:'';position:absolute;top:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--gold),var(--gold-light),var(--gold));}
+.exam-header::after{content:'📝';position:absolute;left:40px;top:50%;transform:translateY(-50%);font-size:80px;opacity:0.06;}
+.badge{display:inline-block;background:var(--gold);color:var(--navy);font-size:11px;font-weight:700;padding:4px 14px;border-radius:20px;letter-spacing:1px;margin-bottom:10px;}
+.exam-header h1{font-size:24px;font-weight:900;line-height:1.4;margin-bottom:6px;}
+.exam-header p{font-size:13px;color:rgba(255,255,255,0.6);font-family:'Tajawal',sans-serif;}
+.meta-row{display:flex;gap:20px;margin-top:14px;flex-wrap:wrap;}
+.meta-chip{display:flex;align-items:center;gap:6px;font-size:12px;color:rgba(255,255,255,0.6);font-family:'Tajawal',sans-serif;}
+.progress-bar-wrap{background:rgba(255,255,255,0.1);border-radius:20px;height:8px;margin-top:16px;}
+.progress-bar{background:var(--gold);height:8px;border-radius:20px;width:0%;transition:width 0.4s;}
+.container{max-width:860px;margin:0 auto;padding:28px 24px 60px;}
+.instructions{background:var(--gold-pale);border:1px solid #E5D5A0;border-radius:14px;padding:18px 22px;margin-bottom:28px;}
+.instructions h3{font-size:14px;font-weight:700;color:var(--navy);margin-bottom:8px;}
+.instructions ul{list-style:none;}
+.instructions li{font-size:13px;font-family:'Tajawal',sans-serif;color:#78350F;padding:3px 0;padding-right:16px;position:relative;}
+.instructions li::before{content:'•';position:absolute;right:0;color:var(--gold);}
+.question-card{background:white;border:1px solid var(--border);border-radius:14px;padding:22px 20px;margin-bottom:18px;transition:border-color 0.2s;}
+.question-card.answered{border-color:var(--gold);}
+.q-header{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;}
+.q-num{width:32px;height:32px;border-radius:50%;background:var(--navy);color:var(--gold-light);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.q-text{font-size:14px;font-weight:700;color:var(--navy);line-height:1.6;}
+.opts-grid{display:flex;flex-direction:column;gap:8px;}
+.opt{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:9px;border:1.5px solid var(--border);cursor:pointer;transition:all 0.2s;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--text);}
+.opt:hover{background:rgba(201,168,76,0.08);border-color:rgba(201,168,76,0.4);}
+.opt.correct{background:rgba(16,185,129,0.1);border-color:#10B981;color:#065f46;}
+.opt.wrong{background:rgba(239,68,68,0.08);border-color:#EF4444;color:#991B1B;}
+.opt.reveal-correct{background:rgba(16,185,129,0.08);border-color:#10B981;color:#065f46;}
+.opt-letter{width:26px;height:26px;border-radius:50%;background:rgba(13,27,42,0.08);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;}
+.opt.correct .opt-letter,.opt.reveal-correct .opt-letter{background:#10B981;color:white;}
+.opt.wrong .opt-letter{background:#EF4444;color:white;}
+.explanation{margin-top:12px;padding:10px 14px;background:rgba(13,27,42,0.04);border-radius:8px;font-size:13px;font-family:'Tajawal',sans-serif;color:var(--navy-mid);border-right:3px solid var(--gold);line-height:1.7;}
+.submit-area{text-align:center;margin:32px 0;}
+.submit-btn{background:var(--navy);color:var(--gold-light);font-family:'Cairo',sans-serif;font-size:15px;font-weight:700;padding:14px 48px;border:none;border-radius:12px;cursor:pointer;transition:background 0.2s;}
+.submit-btn:hover{background:var(--navy-mid);}
+.submit-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.result-panel{display:none;background:var(--navy);border-radius:20px;padding:36px 28px;text-align:center;margin-top:28px;}
+.result-panel.pass{border-top:4px solid var(--pass);}
+.result-panel.fail{border-top:4px solid var(--fail);}
+.result-icon{font-size:56px;margin-bottom:14px;}
+.result-title{font-size:22px;font-weight:900;color:white;margin-bottom:8px;}
+.result-score{font-size:48px;font-weight:900;margin:14px 0;}
+.result-score.pass-score{color:var(--pass);}
+.result-score.fail-score{color:var(--fail);}
+.result-detail{font-size:14px;font-family:'Tajawal',sans-serif;color:rgba(255,255,255,0.7);line-height:1.8;}
+.score-bar-wrap{background:rgba(255,255,255,0.1);border-radius:20px;height:14px;margin:18px auto;max-width:400px;}
+.score-bar{height:14px;border-radius:20px;transition:width 1s;}
+.score-bar.pass-bar{background:var(--pass);}
+.score-bar.fail-bar{background:var(--fail);}
+.pass-line{display:flex;justify-content:flex-end;padding-left:20%;margin-top:4px;}
+.pass-marker{font-size:11px;color:rgba(255,255,255,0.5);font-family:'Tajawal',sans-serif;}
+.retry-btn{background:var(--gold);color:var(--navy);font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;padding:12px 36px;border:none;border-radius:10px;cursor:pointer;margin-top:18px;}
+.answered-count{text-align:center;font-family:'Tajawal',sans-serif;font-size:13px;color:var(--muted);margin-bottom:18px;}
+</style>
+</head>
+<body>
+<div class="exam-header">
+  <div style="max-width:860px;margin:0 auto;padding:0 24px;">
+    <div class="badge">امتحان المرحلة ٤</div>
+    <h1>اختبار المرحلة ٤: المطورون الإماراتيون وبيئة المشاريع</h1>
+    <p>الدروس ٦١–٨٠: ٢٠ مطوراً — تاريخهم وقوتهم وتحدياتهم والمطابقة مع المستثمرين</p>
+    <div class="meta-row">
+      <div class="meta-chip">📝 ٢٥ سؤالاً</div>
+      <div class="meta-chip">⏱ ٣٠ دقيقة</div>
+      <div class="meta-chip">🎯 الحد الأدنى للنجاح: ٨٠٪</div>
+      <div class="meta-chip">✦ ALTIVA Academy</div>
+    </div>
+    <div class="progress-bar-wrap"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="instructions">
+    <h3>تعليمات الاختبار</h3>
+    <ul>
+      <li>اختر إجابة واحدة لكل سؤال</li>
+      <li>بعد الاختيار تظهر الإجابة الصحيحة مع الشرح</li>
+      <li>أجب على جميع الأسئلة ثم اضغط "عرض النتيجة"</li>
+      <li>درجة النجاح ٨٠٪ فأكثر (٢٠ سؤالاً صحيحاً)</li>
+    </ul>
+  </div>
+
+  <div class="answered-count" id="answeredCount">أجبت على <span id="ansCount">0</span> من 25 سؤال</div>
+
+  
+<div class="question-card" id="qcard0">
+  <div class="q-header"><span class="q-num">١</span><span class="q-text">ما المستوى الأول من المطورين وما يُميّزه؟</span></div>
+  <div class="opts-grid" id="opts0"><div class="opt" id="q0o0" onclick="selectOpt(0,0)"><span class="opt-letter">أ</span><span class="opt-text">Binghatti وAzizi</span></div><div class="opt" id="q0o1" onclick="selectOpt(0,1)"><span class="opt-letter">ب</span><span class="opt-text">Emaar وNakheel وAldar — حكوميون أو راسخون بسجل طويل</span></div><div class="opt" id="q0o2" onclick="selectOpt(0,2)"><span class="opt-letter">ج</span><span class="opt-text">Danube وMAG</span></div><div class="opt" id="q0o3" onclick="selectOpt(0,3)"><span class="opt-letter">د</span><span class="opt-text">DAMAC وEllington</span></div></div>
+  <div class="explanation" id="exp0" style="display:none;">✅ المستوى الأول: سجل استثنائي وسيولة ثانوية عالية وموثوقية قصوى</div>
+</div>
+<div class="question-card" id="qcard1">
+  <div class="q-header"><span class="q-num">٢</span><span class="q-text">لماذا Emaar الأسلم للمستثمر الأول؟</span></div>
+  <div class="opts-grid" id="opts1"><div class="opt" id="q1o0" onclick="selectOpt(1,0)"><span class="opt-letter">أ</span><span class="opt-text">الأرخص</span></div><div class="opt" id="q1o1" onclick="selectOpt(1,1)"><span class="opt-letter">ب</span><span class="opt-text">يُقدّم Post-Handover</span></div><div class="opt" id="q1o2" onclick="selectOpt(1,2)"><span class="opt-letter">ج</span><span class="opt-text">سجل تسليم ممتاز ٢٥+ سنة وأعلى سيولة ثانوية</span></div><div class="opt" id="q1o3" onclick="selectOpt(1,3)"><span class="opt-letter">د</span><span class="opt-text">حكومي أبوظبي</span></div></div>
+  <div class="explanation" id="exp1" style="display:none;">✅ الثلاثي الذهبي: سجل + سيولة + جودة — Emaar يجمع الثلاثة</div>
+</div>
+<div class="question-card" id="qcard2">
+  <div class="q-header"><span class="q-num">٣</span><span class="q-text">ما الميزة الفريدة لـSobha Realty؟</span></div>
+  <div class="opts-grid" id="opts2"><div class="opt" id="q2o0" onclick="selectOpt(2,0)"><span class="opt-letter">أ</span><span class="opt-text">أرخص أسعار</span></div><div class="opt" id="q2o1" onclick="selectOpt(2,1)"><span class="opt-letter">ب</span><span class="opt-text">أكبر محفظة مشاريع</span></div><div class="opt" id="q2o2" onclick="selectOpt(2,2)"><span class="opt-letter">ج</span><span class="opt-text">Backward Integration — يبني كل شيء بنفسه فيحقق أعلى جودة داخلية</span></div><div class="opt" id="q2o3" onclick="selectOpt(2,3)"><span class="opt-letter">د</span><span class="opt-text">أسرع تسليم</span></div></div>
+  <div class="explanation" id="exp2" style="display:none;">✅ Sobha يُنفّذ كل شيء ذاتياً — جودة لا تُضاهى في فئتها السعرية</div>
+</div>
+<div class="question-card" id="qcard3">
+  <div class="q-header"><span class="q-num">٤</span><span class="q-text">سيناريو: عميل يريد تسليماً سريعاً في JVC بسعر تنافسي — من تُوصي؟</span></div>
+  <div class="opts-grid" id="opts3"><div class="opt" id="q3o0" onclick="selectOpt(3,0)"><span class="opt-letter">أ</span><span class="opt-text">Emaar</span></div><div class="opt" id="q3o1" onclick="selectOpt(3,1)"><span class="opt-letter">ب</span><span class="opt-text">Omniyat</span></div><div class="opt" id="q3o2" onclick="selectOpt(3,2)"><span class="opt-letter">ج</span><span class="opt-text">Binghatti — سجل التسليم السريع الموثّق</span></div><div class="opt" id="q3o3" onclick="selectOpt(3,3)"><span class="opt-letter">د</span><span class="opt-text">Danube</span></div></div>
+  <div class="explanation" id="exp3" style="display:none;">✅ Binghatti سجل تسليم سريع موثّق مع أسعار تنافسية في JVC</div>
+</div>
+<div class="question-card" id="qcard4">
+  <div class="q-header"><span class="q-num">٥</span><span class="q-text">ما Post-Handover ومن الأشهر به؟</span></div>
+  <div class="opts-grid" id="opts4"><div class="opt" id="q4o0" onclick="selectOpt(4,0)"><span class="opt-letter">أ</span><span class="opt-text">دفع كامل قبل التسليم</span></div><div class="opt" id="q4o1" onclick="selectOpt(4,1)"><span class="opt-letter">ب</span><span class="opt-text">Emaar خطة مريحة</span></div><div class="opt" id="q4o2" onclick="selectOpt(4,2)"><span class="opt-letter">ج</span><span class="opt-text">الدفع بعد الاستلام لفترة ممتدة — Danube الأشهر بـ٦٠ شهراً</span></div><div class="opt" id="q4o3" onclick="selectOpt(4,3)"><span class="opt-letter">د</span><span class="opt-text">شريك بنكي فقط</span></div></div>
+  <div class="explanation" id="exp4" style="display:none;">✅ Post-Handover يُتيح دفع الأقساط بعد الاستلام — Danube رائده بمدد ٦٠ شهراً</div>
+</div>
+<div class="question-card" id="qcard5">
+  <div class="q-header"><span class="q-num">٦</span><span class="q-text">ما الفرق بين Emaar وSobha في Dubai Hills؟</span></div>
+  <div class="opts-grid" id="opts5"><div class="opt" id="q5o0" onclick="selectOpt(5,0)"><span class="opt-letter">أ</span><span class="opt-text">لا فرق</span></div><div class="opt" id="q5o1" onclick="selectOpt(5,1)"><span class="opt-letter">ب</span><span class="opt-text">Emaar أعلى سيولة ثانوية — Sobha أعلى جودة داخلية</span></div><div class="opt" id="q5o2" onclick="selectOpt(5,2)"><span class="opt-letter">ج</span><span class="opt-text">Sobha أرخص دائماً</span></div><div class="opt" id="q5o3" onclick="selectOpt(5,3)"><span class="opt-letter">د</span><span class="opt-text">Emaar أحدث</span></div></div>
+  <div class="explanation" id="exp5" style="display:none;">✅ Emaar للسيولة — Sobha للجودة الداخلية — كلاهما ممتاز لأهداف مختلفة</div>
+</div>
+<div class="question-card" id="qcard6">
+  <div class="q-header"><span class="q-num">٧</span><span class="q-text">ما التحدي الرئيسي مع DAMAC؟</span></div>
+  <div class="opts-grid" id="opts6"><div class="opt" id="q6o0" onclick="selectOpt(6,0)"><span class="opt-letter">أ</span><span class="opt-text">لا مشاريع في دبي</span></div><div class="opt" id="q6o1" onclick="selectOpt(6,1)"><span class="opt-letter">ب</span><span class="opt-text">سجل التأخير وتفاوت الجودة مقارنة بالتسويق</span></div><div class="opt" id="q6o2" onclick="selectOpt(6,2)"><span class="opt-letter">ج</span><span class="opt-text">أسعار مرتفعة جداً</span></div><div class="opt" id="q6o3" onclick="selectOpt(6,3)"><span class="opt-letter">د</span><span class="opt-text">ممنوع على الأجانب</span></div></div>
+  <div class="explanation" id="exp6" style="display:none;">✅ DAMAC مطور كبير لكن كل مشروع يُقيَّم منفرداً</div>
+</div>
+<div class="question-card" id="qcard7">
+  <div class="q-header"><span class="q-num">٨</span><span class="q-text">لمن يناسب الاستثمار مع Ellington؟</span></div>
+  <div class="opts-grid" id="opts7"><div class="opt" id="q7o0" onclick="selectOpt(7,0)"><span class="opt-letter">أ</span><span class="opt-text">من يريد أرخص سعر</span></div><div class="opt" id="q7o1" onclick="selectOpt(7,1)"><span class="opt-letter">ب</span><span class="opt-text">من يريد أكبر مجمع</span></div><div class="opt" id="q7o2" onclick="selectOpt(7,2)"><span class="opt-letter">ج</span><span class="opt-text">من يُقدّم التصميم الفني الراقي بميزانية ١–٢M</span></div><div class="opt" id="q7o3" onclick="selectOpt(7,3)"><span class="opt-letter">د</span><span class="opt-text">من يريد Airbnb</span></div></div>
+  <div class="explanation" id="exp7" style="display:none;">✅ Ellington نيش تصميمي بوتيك — يجذب من يُقدّم الجمال والتفاصيل الفنية</div>
+</div>
+<div class="question-card" id="qcard8">
+  <div class="q-header"><span class="q-num">٩</span><span class="q-text">سيناريو: مطور عرض عمولة ضعف السوق لمشروع جديد — ماذا تفعل؟</span></div>
+  <div class="opts-grid" id="opts8"><div class="opt" id="q8o0" onclick="selectOpt(8,0)"><span class="opt-letter">أ</span><span class="opt-text">اقبل فوراً</span></div><div class="opt" id="q8o1" onclick="selectOpt(8,1)"><span class="opt-letter">ب</span><span class="opt-text">تحقق من RERA وسجل التسليم وحساب الضمان أولاً</span></div><div class="opt" id="q8o2" onclick="selectOpt(8,2)"><span class="opt-letter">ج</span><span class="opt-text">رفض فوري</span></div><div class="opt" id="q8o3" onclick="selectOpt(8,3)"><span class="opt-letter">د</span><span class="opt-text">اسأل عملاءك</span></div></div>
+  <div class="explanation" id="exp8" style="display:none;">✅ العمولة المرتفعة قد تكون مؤشر مخاطرة — التحقق الكامل أولاً دائماً</div>
+</div>
+<div class="question-card" id="qcard9">
+  <div class="q-header"><span class="q-num">١٠</span><span class="q-text">ما مشروع Bugatti Residences ومن طوّره؟</span></div>
+  <div class="opts-grid" id="opts9"><div class="opt" id="q9o0" onclick="selectOpt(9,0)"><span class="opt-letter">أ</span><span class="opt-text">Emaar في Downtown</span></div><div class="opt" id="q9o1" onclick="selectOpt(9,1)"><span class="opt-letter">ب</span><span class="opt-text">Binghatti في Business Bay شراكة Bugatti</span></div><div class="opt" id="q9o2" onclick="selectOpt(9,2)"><span class="opt-letter">ج</span><span class="opt-text">Damac في Marina</span></div><div class="opt" id="q9o3" onclick="selectOpt(9,3)"><span class="opt-letter">د</span><span class="opt-text">Sobha في Hartland</span></div></div>
+  <div class="explanation" id="exp9" style="display:none;">✅ Binghatti شارك Bugatti لإطلاق أول مقر سكني Bugatti في العالم</div>
+</div>
+<div class="question-card" id="qcard10">
+  <div class="q-header"><span class="q-num">١١</span><span class="q-text">ما الفرق بين Nakheel وEmaar؟</span></div>
+  <div class="opts-grid" id="opts10"><div class="opt" id="q10o0" onclick="selectOpt(10,0)"><span class="opt-letter">أ</span><span class="opt-text">لا فرق</span></div><div class="opt" id="q10o1" onclick="selectOpt(10,1)"><span class="opt-letter">ب</span><span class="opt-text">Emaar مدرج — Nakheel حكومي ١٠٠٪ ويُركّز على Master Communities كالجزر</span></div><div class="opt" id="q10o2" onclick="selectOpt(10,2)"><span class="opt-letter">ج</span><span class="opt-text">Nakheel أكثر مشاريع</span></div><div class="opt" id="q10o3" onclick="selectOpt(10,3)"><span class="opt-letter">د</span><span class="opt-text">Emaar أقدم</span></div></div>
+  <div class="explanation" id="exp10" style="display:none;">✅ Emaar مدرج يُطوّر مشاريع متكاملة — Nakheel حكومي صانع الجزر والمجتمعات الضخمة</div>
+</div>
+<div class="question-card" id="qcard11">
+  <div class="q-header"><span class="q-num">١٢</span><span class="q-text">لمن يناسب Omniyat؟</span></div>
+  <div class="opts-grid" id="opts11"><div class="opt" id="q11o0" onclick="selectOpt(11,0)"><span class="opt-letter">أ</span><span class="opt-text">المستثمر الأول بـ٤٠٠K</span></div><div class="opt" id="q11o1" onclick="selectOpt(11,1)"><span class="opt-letter">ب</span><span class="opt-text">من يريد Post-Handover</span></div><div class="opt" id="q11o2" onclick="selectOpt(11,2)"><span class="opt-letter">ج</span><span class="opt-text">UHNW محافظ فوق ١٥M تريد الندرة المطلقة</span></div><div class="opt" id="q11o3" onclick="selectOpt(11,3)"><span class="opt-letter">د</span><span class="opt-text">من يريد JVC</span></div></div>
+  <div class="explanation" id="exp11" style="display:none;">✅ Omniyat فاخر مطلق للنخبة الثروية — One Crescent وThe Opus بـZaha Hadid</div>
+</div>
+<div class="question-card" id="qcard12">
+  <div class="q-header"><span class="q-num">١٣</span><span class="q-text">سيناريو: عميل يريد أعلى جودة تشطيب داخلي بميزانية معقولة — توصيتك؟</span></div>
+  <div class="opts-grid" id="opts12"><div class="opt" id="q12o0" onclick="selectOpt(12,0)"><span class="opt-letter">أ</span><span class="opt-text">Azizi في MBR</span></div><div class="opt" id="q12o1" onclick="selectOpt(12,1)"><span class="opt-letter">ب</span><span class="opt-text">MAG في Meydan</span></div><div class="opt" id="q12o2" onclick="selectOpt(12,2)"><span class="opt-letter">ج</span><span class="opt-text">Sobha Hartland — Backward Integration يضمن الجودة القصوى</span></div><div class="opt" id="q12o3" onclick="selectOpt(12,3)"><span class="opt-letter">د</span><span class="opt-text">DAMAC</span></div></div>
+  <div class="explanation" id="exp12" style="display:none;">✅ Sobha لا يُنافَس في جودة التشطيب الداخلي في فئته السعرية</div>
+</div>
+<div class="question-card" id="qcard13">
+  <div class="q-header"><span class="q-num">١٤</span><span class="q-text">ما دور Marjan كـMaster Developer في جزيرة المرجان؟</span></div>
+  <div class="opts-grid" id="opts13"><div class="opt" id="q13o0" onclick="selectOpt(13,0)"><span class="opt-letter">أ</span><span class="opt-text">يبيع وحدات مباشرة</span></div><div class="opt" id="q13o1" onclick="selectOpt(13,1)"><span class="opt-letter">ب</span><span class="opt-text">الجهة الحكومية التي تبيع الأراضي للمطورين وتضمن معايير الجزيرة</span></div><div class="opt" id="q13o2" onclick="selectOpt(13,2)"><span class="opt-letter">ج</span><span class="opt-text">بنك تمويل</span></div><div class="opt" id="q13o3" onclick="selectOpt(13,3)"><span class="opt-letter">د</span><span class="opt-text">وسيط عقاري</span></div></div>
+  <div class="explanation" id="exp13" style="display:none;">✅ Marjan يُخطّط ويضمن المعايير — المستثمر يشتري من المطور على الجزيرة</div>
+</div>
+<div class="question-card" id="qcard14">
+  <div class="q-header"><span class="q-num">١٥</span><span class="q-text">ما المطور الأبرز في الشارقة بـFreehold للأجانب؟</span></div>
+  <div class="opts-grid" id="opts14"><div class="opt" id="q14o0" onclick="selectOpt(14,0)"><span class="opt-letter">أ</span><span class="opt-text">Emaar</span></div><div class="opt" id="q14o1" onclick="selectOpt(14,1)"><span class="opt-letter">ب</span><span class="opt-text">Aldar</span></div><div class="opt" id="q14o2" onclick="selectOpt(14,2)"><span class="opt-letter">ج</span><span class="opt-text">Arada</span></div><div class="opt" id="q14o3" onclick="selectOpt(14,3)"><span class="opt-letter">د</span><span class="opt-text">Nakheel</span></div></div>
+  <div class="explanation" id="exp14" style="display:none;">✅ Arada المُحرّك في الشارقة — Aljada ومشاريعه الحديثة بـFreehold</div>
+</div>
+<div class="question-card" id="qcard15">
+  <div class="q-header"><span class="q-num">١٦</span><span class="q-text">ما أبرز مشاريع Meraas وما يُميّزها؟</span></div>
+  <div class="opts-grid" id="opts15"><div class="opt" id="q15o0" onclick="selectOpt(15,0)"><span class="opt-letter">أ</span><span class="opt-text">JVC وArjan</span></div><div class="opt" id="q15o1" onclick="selectOpt(15,1)"><span class="opt-letter">ب</span><span class="opt-text">Bluewaters وCity Walk وLa Mer — وجهات حياة متكاملة</span></div><div class="opt" id="q15o2" onclick="selectOpt(15,2)"><span class="opt-letter">ج</span><span class="opt-text">Downtown وMarina</span></div><div class="opt" id="q15o3" onclick="selectOpt(15,3)"><span class="opt-letter">د</span><span class="opt-text">Palm وCreek</span></div></div>
+  <div class="explanation" id="exp15" style="display:none;">✅ Meraas يصنع وجهات حياة حصرية — ليس مجرد مطور بل خالق مجتمعات</div>
+</div>
+<div class="question-card" id="qcard16">
+  <div class="q-header"><span class="q-num">١٧</span><span class="q-text">سيناريو: عميل يريد دخول Marina بأعلى جودة — من تُوصي؟</span></div>
+  <div class="opts-grid" id="opts16"><div class="opt" id="q16o0" onclick="selectOpt(16,0)"><span class="opt-letter">أ</span><span class="opt-text">مطور قديم غير معروف لأرخص سعر</span></div><div class="opt" id="q16o1" onclick="selectOpt(16,1)"><span class="opt-letter">ب</span><span class="opt-text">Select Group — فاخر المارينا بـMarina Gate الراقية</span></div><div class="opt" id="q16o2" onclick="selectOpt(16,2)"><span class="opt-letter">ج</span><span class="opt-text">Azizi لسرعة التسليم</span></div><div class="opt" id="q16o3" onclick="selectOpt(16,3)"><span class="opt-letter">د</span><span class="opt-text">Danube لـPost-Handover</span></div></div>
+  <div class="explanation" id="exp16" style="display:none;">✅ Select Group متخصص في Marina بأعلى جودة تشطيب في المنطقة</div>
+</div>
+<div class="question-card" id="qcard17">
+  <div class="q-header"><span class="q-num">١٨</span><span class="q-text">ما الإجراء الصحيح قبل توصية أي مشروع Off-Plan؟</span></div>
+  <div class="opts-grid" id="opts17"><div class="opt" id="q17o0" onclick="selectOpt(17,0)"><span class="opt-letter">أ</span><span class="opt-text">ثق بالمطور إن كان مشهوراً</span></div><div class="opt" id="q17o1" onclick="selectOpt(17,1)"><span class="opt-letter">ب</span><span class="opt-text">تحقق من RERA + حساب الضمان + سجل التسليم + Oqood</span></div><div class="opt" id="q17o2" onclick="selectOpt(17,2)"><span class="opt-letter">ج</span><span class="opt-text">انظر للسعر فقط</span></div><div class="opt" id="q17o3" onclick="selectOpt(17,3)"><span class="opt-letter">د</span><span class="opt-text">اقرأ الإعلانات</span></div></div>
+  <div class="explanation" id="exp17" style="display:none;">✅ الـ٤ محاور الأساسية للتحقق — اسم المطور لا يكفي وحده</div>
+</div>
+<div class="question-card" id="qcard18">
+  <div class="q-header"><span class="q-num">١٩</span><span class="q-text">ما الفرق الجوهري بين مطور حكومي وخاص من حيث المخاطر؟</span></div>
+  <div class="opts-grid" id="opts18"><div class="opt" id="q18o0" onclick="selectOpt(18,0)"><span class="opt-letter">أ</span><span class="opt-text">لا فرق</span></div><div class="opt" id="q18o1" onclick="selectOpt(18,1)"><span class="opt-letter">ب</span><span class="opt-text">الحكومي أعلى أماناً لأن الدولة لن تتركه يُفلس</span></div><div class="opt" id="q18o2" onclick="selectOpt(18,2)"><span class="opt-letter">ج</span><span class="opt-text">الخاص أكثر أماناً</span></div><div class="opt" id="q18o3" onclick="selectOpt(18,3)"><span class="opt-letter">د</span><span class="opt-text">الخاص يُقدّم ضمانات أعلى</span></div></div>
+  <div class="explanation" id="exp18" style="display:none;">✅ الملكية الحكومية = دعم الدولة الكامل = صفر مخاطر إفلاس</div>
+</div>
+<div class="question-card" id="qcard19">
+  <div class="q-header"><span class="q-num">٢٠</span><span class="q-text">سيناريو: عميل ٦٠٠K يريد أعلى عائد في JVC — من المطور الأنسب؟</span></div>
+  <div class="opts-grid" id="opts19"><div class="opt" id="q19o0" onclick="selectOpt(19,0)"><span class="opt-letter">أ</span><span class="opt-text">Emaar</span></div><div class="opt" id="q19o1" onclick="selectOpt(19,1)"><span class="opt-letter">ب</span><span class="opt-text">Omniyat</span></div><div class="opt" id="q19o2" onclick="selectOpt(19,2)"><span class="opt-letter">ج</span><span class="opt-text">Binghatti أو Azizi — سعر تنافسي وعائد ٧–٨٪</span></div><div class="opt" id="q19o3" onclick="selectOpt(19,3)"><span class="opt-letter">د</span><span class="opt-text">MAG في MBR</span></div></div>
+  <div class="explanation" id="exp19" style="display:none;">✅ Binghatti أو Azizi في JVC — أسعار تنافسية وعائد مرتفع مع تسليم معقول</div>
+</div>
+<div class="question-card" id="qcard20">
+  <div class="q-header"><span class="q-num">٢١</span><span class="q-text">ما منهج ALTIVA مع مطور جديد لا سجل له؟</span></div>
+  <div class="opts-grid" id="opts20"><div class="opt" id="q20o0" onclick="selectOpt(20,0)"><span class="opt-letter">أ</span><span class="opt-text">توصية للعملاء الجدد</span></div><div class="opt" id="q20o1" onclick="selectOpt(20,1)"><span class="opt-letter">ب</span><span class="opt-text">تجاهله كلياً</span></div><div class="opt" id="q20o2" onclick="selectOpt(20,2)"><span class="opt-letter">ج</span><span class="opt-text">عدم التوصية حتى يثبت سجله — حماية للمستثمر</span></div><div class="opt" id="q20o3" onclick="selectOpt(20,3)"><span class="opt-letter">د</span><span class="opt-text">قبول إن كانت العمولة مناسبة</span></div></div>
+  <div class="explanation" id="exp20" style="display:none;">✅ ALTIVA لا تُوصي بمطورين بدون سجل موثّق — حماية حقيقية للمستثمر</div>
+</div>
+<div class="question-card" id="qcard21">
+  <div class="q-header"><span class="q-num">٢٢</span><span class="q-text">ما Modon Properties ومن يناسبه؟</span></div>
+  <div class="opts-grid" id="opts21"><div class="opt" id="q21o0" onclick="selectOpt(21,0)"><span class="opt-letter">أ</span><span class="opt-text">مطور فاخر خاص في دبي</span></div><div class="opt" id="q21o1" onclick="selectOpt(21,1)"><span class="opt-letter">ب</span><span class="opt-text">مطور حكومي أبوظبي للمجتمعات العائلية — Al Ghadeer على حدود دبي</span></div><div class="opt" id="q21o2" onclick="selectOpt(21,2)"><span class="opt-letter">ج</span><span class="opt-text">مطور RAK</span></div><div class="opt" id="q21o3" onclick="selectOpt(21,3)"><span class="opt-letter">د</span><span class="opt-text">مطور الشارقة</span></div></div>
+  <div class="explanation" id="exp21" style="display:none;">✅ Modon حكومي أبوظبي — Al Ghadeer يجذب عمال دبي بأسعار أقل</div>
+</div>
+<div class="question-card" id="qcard22">
+  <div class="q-header"><span class="q-num">٢٣</span><span class="q-text">سيناريو: عميل محافظ يريد أبوظبي — المطور الأول؟</span></div>
+  <div class="opts-grid" id="opts22"><div class="opt" id="q22o0" onclick="selectOpt(22,0)"><span class="opt-letter">أ</span><span class="opt-text">Damac</span></div><div class="opt" id="q22o1" onclick="selectOpt(22,1)"><span class="opt-letter">ب</span><span class="opt-text">Binghatti</span></div><div class="opt" id="q22o2" onclick="selectOpt(22,2)"><span class="opt-letter">ج</span><span class="opt-text">Aldar Properties — Emaar أبوظبي بكل معانيه</span></div><div class="opt" id="q22o3" onclick="selectOpt(22,3)"><span class="opt-letter">د</span><span class="opt-text">Select Group</span></div></div>
+  <div class="explanation" id="exp22" style="display:none;">✅ Aldar للمحافظ في أبوظبي — حكومي مدرج بسجل ممتاز</div>
+</div>
+<div class="question-card" id="qcard23">
+  <div class="q-header"><span class="q-num">٢٤</span><span class="q-text">ما معادلة اختيار المطور وفق ALTIVA؟</span></div>
+  <div class="opts-grid" id="opts23"><div class="opt" id="q23o0" onclick="selectOpt(23,0)"><span class="opt-letter">أ</span><span class="opt-text">أشهر اسم + أعلى عمولة</span></div><div class="opt" id="q23o1" onclick="selectOpt(23,1)"><span class="opt-letter">ب</span><span class="opt-text">هدف المستثمر + ميزانيته + مخاطرته = المطور المناسب</span></div><div class="opt" id="q23o2" onclick="selectOpt(23,2)"><span class="opt-letter">ج</span><span class="opt-text">أقل سعر + أكثر مشاريع</span></div><div class="opt" id="q23o3" onclick="selectOpt(23,3)"><span class="opt-letter">د</span><span class="opt-text">أطول Post-Handover</span></div></div>
+  <div class="explanation" id="exp23" style="display:none;">✅ المطور يتبع ملف المستثمر — لا العكس. هذا جوهر منهج ALTIVA</div>
+</div>
+<div class="question-card" id="qcard24">
+  <div class="q-header"><span class="q-num">٢٥</span><span class="q-text">سيناريو ختامي: عميل ٢M يريد جودة تشطيب قصوى ونمط حياة حصري؟</span></div>
+  <div class="opts-grid" id="opts24"><div class="opt" id="q24o0" onclick="selectOpt(24,0)"><span class="opt-letter">أ</span><span class="opt-text">Binghatti في JVC</span></div><div class="opt" id="q24o1" onclick="selectOpt(24,1)"><span class="opt-letter">ب</span><span class="opt-text">Danube في Arjan</span></div><div class="opt" id="q24o2" onclick="selectOpt(24,2)"><span class="opt-letter">ج</span><span class="opt-text">Meraas (Bluewaters) أو Sobha Seahaven</span></div><div class="opt" id="q24o3" onclick="selectOpt(24,3)"><span class="opt-letter">د</span><span class="opt-text">MAG في MBR</span></div></div>
+  <div class="explanation" id="exp24" style="display:none;">✅ Meraas للحصرية — Sobha Seahaven لأعلى جودة تشطيب في موقع بحري</div>
+</div>
+
+  <div class="submit-area">
+    <button class="submit-btn" id="submitBtn" onclick="showResult()" disabled>عرض النتيجة الكاملة</button>
+  </div>
+
+  <div class="result-panel" id="resultPanel">
+    <div class="result-icon" id="resultIcon"></div>
+    <div class="result-title" id="resultTitle"></div>
+    <div class="result-score" id="resultScore"></div>
+    <div class="score-bar-wrap"><div class="score-bar" id="scoreBar"></div></div>
+    <div class="pass-line"><span class="pass-marker">الحد الأدنى ٨٠٪ ←</span></div>
+    <div class="result-detail" id="resultDetail"></div>
+    <br>
+    <button class="retry-btn" onclick="retryExam()">إعادة الاختبار</button>
+  </div>
+</div>
+
+<script>
+const ANSWERS = [1,2,2,2,2,1,1,2,1,1,1,2,2,1,2,1,1,1,1,2,2,1,2,1,2];
+const TOTAL = 25;
+let userAnswers = new Array(TOTAL).fill(-1);
+let answered = 0;
+
+function selectOpt(qi, oi) {
+  if (userAnswers[qi] !== -1) return;
+  userAnswers[qi] = oi;
+  answered++;
+  document.getElementById('ansCount').textContent = answered;
+  document.getElementById('progressBar').style.width = (answered/TOTAL*100)+'%';
+  const card = document.getElementById('qcard'+qi);
+  card.classList.add('answered');
+  const correct = ANSWERS[qi];
+  for (let j=0;j<4;j++) {
+    const el = document.getElementById('q'+qi+'o'+j);
+    el.style.cursor='default';
+    el.onclick=null;
+    if (j===oi && oi===correct) el.classList.add('correct');
+    else if (j===oi && oi!==correct) el.classList.add('wrong');
+    else if (j===correct) el.classList.add('reveal-correct');
+  }
+  document.getElementById('exp'+qi).style.display='block';
+  if (answered===TOTAL) document.getElementById('submitBtn').disabled=false;
+}
+
+function showResult() {
+  let score=0;
+  for(let i=0;i<TOTAL;i++) if(userAnswers[i]===ANSWERS[i]) score++;
+  const pct=Math.round(score/TOTAL*100);
+  const pass=pct>=80;
+  const panel=document.getElementById('resultPanel');
+  panel.style.display='block';
+  panel.className='result-panel '+(pass?'pass':'fail');
+  document.getElementById('resultIcon').textContent=pass?'🏆':'📚';
+  document.getElementById('resultTitle').textContent=pass?'تهانينا — اجتزت الاختبار بنجاح!':'لم تصل للحد الأدنى بعد — حاول مجدداً';
+  const scoreEl=document.getElementById('resultScore');
+  scoreEl.textContent=pct+'٪';
+  scoreEl.className='result-score '+(pass?'pass-score':'fail-score');
+  const bar=document.getElementById('scoreBar');
+  bar.className='score-bar '+(pass?'pass-bar':'fail-bar');
+  setTimeout(()=>{bar.style.width=pct+'%';},100);
+  document.getElementById('resultDetail').innerHTML=
+    `أجبت على <strong>${score}</strong> سؤالاً صحيحاً من أصل <strong>${TOTAL}</strong><br>
+    درجتك: <strong>${pct}٪</strong> | الحد الأدنى: <strong>٨٠٪</strong><br><br>`+
+    (pass?'لقد أثبتت إتقانك لهذه المرحلة. تستطيع الانتقال للمرحلة التالية.':
+    'راجع الدروس ذات الصلة وحاول مجدداً. التعلّم يحتاج مراجعة.');
+  panel.scrollIntoView({behavior:'smooth'});
+}
+
+function retryExam() {
+  userAnswers=new Array(TOTAL).fill(-1);
+  answered=0;
+  document.getElementById('ansCount').textContent='0';
+  document.getElementById('progressBar').style.width='0%';
+  document.getElementById('submitBtn').disabled=true;
+  document.getElementById('resultPanel').style.display='none';
+  for(let i=0;i<TOTAL;i++) {
+    document.getElementById('qcard'+i).classList.remove('answered');
+    document.getElementById('exp'+i).style.display='none';
+    for(let j=0;j<4;j++) {
+      const el=document.getElementById('q'+i+'o'+j);
+      el.className='opt';
+      el.onclick=function(){selectOpt(i,j);};
+    }
+  }
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
